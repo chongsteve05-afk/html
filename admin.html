@@ -9,10 +9,13 @@
 <body>
   <main id="authView" class="center">
     <img src="bisu.jpg" class="bisu-logo" alt="BatStateU logo">
-    <section class="glass auth-card">
+    <div class="login-wrap">
+    <div class="login-head">
       <img src="found-u.png" class="found-logo" alt="Found U logo">
       <h1>FOUND.U</h1>
       <p class="welcome-text">Hello, Welcome!</p>
+    </div>
+    <section class="glass auth-card">
       <form id="loginForm" class="form">
         <input type="email" id="loginEmail" placeholder="Gsuite" required>
         <input type="password" id="loginPass" placeholder="Password" required>
@@ -31,6 +34,7 @@
         <p class="small">Already registered? <a href="#" data-form="loginForm">Log in</a></p>
       </form>
     </section>
+    </div>
   </main>
 
   <div id="appView" class="app hidden">
