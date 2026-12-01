@@ -3,21 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administrator Sign In | Found U </title>
+  <title> Found U </title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="authView" class="center">
+    <img src="bisu.jpg" class="bisu-logo" alt="BatStateU logo">
     <section class="glass auth-card">
-      <h1>Administrator sign in</h1>
-      <form id="adminLoginForm" class="form">
-        <input type="email" id="adminEmail" placeholder="Admin email" autocomplete="username" required>
-        <input type="password" id="adminPass" placeholder="Admin password" autocomplete="current-password" required>
-        <button class="btn">Log in as admin</button>
-        <p id="loginError" class="small hidden" role="alert"></p>
-        <p class="small">Demo: admin123@g.batstate-u.edu.ph / admin123</p>
+      <img src="found-u.png" class="found-logo" alt="Found U logo">
+      <h1>FOUND.U</h1>
+      <p class="welcome-text">Hello, Welcome!</p>
+      <form id="loginForm" class="form">
+        <input type="email" id="loginEmail" placeholder="Gsuite" required>
+        <input type="password" id="loginPass" placeholder="Password" required>
+        <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+        <button class="btn">Log in</button>
+        <p class="small"><a href="#" id="forgotLink">Forgot password?</a> | <a href="#" data-form="registerForm">Create account</a> | <a href="admin.html">Admin</a></p>
       </form>
-      <p class="small"><a href="index.html">Back to student sign in</a></p>
+
+      <form id="registerForm" class="form hidden">
+        <input id="regName" placeholder="Full name" required>
+        <input id="regSid" placeholder="Student SR-Code" required>
+        <input type="email" id="regEmail" placeholder="Gsuite" required>
+        <input type="password" id="regPass" placeholder="Password (min 6 characters)" required>
+        <input type="password" id="regConfirm" placeholder="Confirm password" required>
+        <button class="btn">Create account</button>
+        <p class="small">Already registered? <a href="#" data-form="loginForm">Log in</a></p>
+      </form>
     </section>
   </main>
 
@@ -36,38 +48,15 @@
       </header>
       <div id="notifPanel" class="glass notif hidden"></div>
 
-      <section id="a-dash" class="view hidden">
-        <h2>Admin dashboard</h2>
-        <div class="stats" id="aStats"></div>
-        <h3>Reports summary</h3>
-        <div class="glass pad" id="aReport"></div>
-      </section>
-      <section id="a-items" class="view hidden">
-        <h2 id="aiTitle"></h2>
-        <div class="glass table-wrap" id="aiTable"></div>
-      </section>
-      <section id="a-claims" class="view hidden">
-        <h2>Manage claim requests</h2>
-        <div class="glass table-wrap" id="acTable"></div>
-      </section>
-      <section id="a-certs" class="view hidden">
-        <h2>Certificate requests</h2>
-        <div id="acertBody"></div>
-      </section>
-      <section id="a-resets" class="view hidden">
-        <h2>Password reset requests</h2>
-        <div id="arBody"></div>
-      </section>
-      <section id="a-users" class="view hidden">
-        <h2>Registered users</h2>
-        <div class="glass table-wrap" id="auTable"></div>
+      <section id="v-dashboard" class="view">
+        <h2 id="welcome"></h2>
+        <div class="stats" id="stats"></div>
+        <h3>Recently reported</h3>
+        <div class="grid" id="recent"></div>
       </section>
 
-        <section id="a-logs" class="view hidden">
-            <h2>Activity logs</h2>
-            <div class="glass table-wrap" id="alTable"></div>
       <section id="v-report" class="view hidden">
-        <h2 id="reportTitle">Edit report</h2>
+        <h2 id="reportTitle">Report item</h2>
         <form id="reportForm" class="glass pad form">
           <select id="rType"><option value="lost">Lost item</option><option value="found">Found item</option></select>
           <input id="rName" placeholder="Item name" required>
@@ -75,12 +64,63 @@
           <textarea id="rDesc" rows="3" placeholder="Description (color, brand, marks...)" required></textarea>
           <label id="dateLabel">Date lost</label>
           <input type="date" id="rDate" required>
-          <input id="rLoc" placeholder="Location" required>
+          <input id="rLoc" placeholder="Location" list="zoneList" required>
+          <datalist id="zoneList"><option value="CAS"><option value="CTE"><option value="CABEIHSM"><option value="Hostel"><option value="CICS"><option value="HEV"><option value="Science Bldg"><option value="Gymnasium"><option value="CIT"><option value="T. Valencia"><option value="Food Area"><option value="Student Ctr"><option value="Elementary"><option value="Main Entrance"></datalist>
           <label>Item image (optional)</label>
           <input type="file" id="rImg" accept="image/*">
           <img id="preview" class="preview hidden" alt="Preview">
-          <button class="btn">Save changes</button>
+          <button class="btn">Submit report</button>
         </form>
+      </section>
+
+      <section id="v-browse" class="view hidden">
+        <h2>Browse items</h2>
+        <div class="glass pad filters">
+          <input id="bSearch" placeholder="Search name, description, location">
+          <select id="bCat"></select>
+          <select id="bType"><option value="">Found U</option><option value="lost">Lost</option><option value="found">Found</option></select>
+          <select id="bStatus"><option value="">Any status</option><option>Open</option><option>Claimed</option><option>Returned</option></select>
+        </div>
+        <div class="grid" id="browseGrid"></div>
+      </section>
+
+      <section id="v-claims" class="view hidden">
+        <h2>Claim requests</h2>
+        <form id="claimForm" class="glass pad form">
+          <select id="cItem" required></select>
+          <textarea id="cProof" rows="3" placeholder="Proof of ownership (serial number, unique marks, photos you can show...)" required></textarea>
+          <textarea id="cInfo" rows="2" placeholder="Additional information (optional)"></textarea>
+          <button class="btn">Send claim request</button>
+        </form>
+        <h3>My claim requests</h3>
+        <div id="claimList" class="glass table-wrap"></div>
+      </section>
+
+      
+      <section id="v-profile" class="view hidden">
+        <h2>My profile</h2>
+        <div class="two">
+          <form id="profileForm" class="glass pad form">
+            <h3>Personal information</h3>
+            <input id="pName" placeholder="Full name" required>
+            <input id="pSid" placeholder="Student ID" required>
+            <input id="pEmail" disabled>
+            <button class="btn">Save changes</button>
+          </form>
+          <form id="passForm" class="glass pad form">
+            <h3>Change password</h3>
+            <input type="password" id="oldPass" placeholder="Current password" required>
+            <input type="password" id="newPass" placeholder="New password (min 6)" required>
+            <button class="btn">Update password</button>
+          </form>
+        </div>
+        <h3>My submitted reports</h3>
+        <div id="myReports" class="glass table-wrap"></div>
+      </section>
+
+      <section id="v-points" class="view hidden">
+        <h2>Credit points</h2>
+        <div id="ptsBody"></div>
       </section>
     </section>
   </div>
@@ -92,7 +132,7 @@
   </dialog>
 
   <script src="common.js"></script>
-  <script src="admin.js"></script>
+  <script src="node.js"></script>
   <script src="minimap.js"></script>
 </body>
 </html>
