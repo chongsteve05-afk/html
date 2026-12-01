@@ -1,6 +1,5 @@
-// Student page (index.html). Shared code is in common.js.
 
-let claimItem = ''; // item chosen with the "Claim this item" button
+let claimItem = ''; 
 
 const userNav = [
   ['v-dashboard', '', 'Dashboard'],
@@ -19,14 +18,14 @@ renderers['v-claims'] = renderClaims;
 renderers['v-points'] = renderPoints;
 renderers['v-profile'] = renderProfile;
 
-// ===== login, register, forgot password =====
+
 function showForm(id) {
   $$('.form').forEach(form => {
     if (form.closest('.auth-card')) form.classList.toggle('hidden', form.id !== id);
   });
 }
 
-// forgot password: the user asks, the admin approves, then the user sets a new password
+
 const forgotHTML = `<form id="forgotForm" class="form hidden">
   <h3 style="margin:0;text-align:center">Reset your password</h3>
   <p class="small">Enter your Gsuite and SR-Code. The admin must verify your request first.</p>
@@ -41,7 +40,7 @@ const forgotHTML = `<form id="forgotForm" class="form hidden">
 </form>`;
 $('#loginForm').insertAdjacentHTML('afterend', forgotHTML);
 
-// shows or hides the two new password boxes
+
 function showNewPassBoxes(show) {
   $('#fpNew').classList.toggle('hidden', !show);
   $('#fpBtn').textContent = show ? 'Set new password' : 'Send reset request';
@@ -59,17 +58,17 @@ $('#forgotForm').onsubmit = e => {
   const email = $('#fpEmail').value.trim().toLowerCase();
   const sidInput = $('#fpSid').value.trim().toLowerCase();
 
-  // the email and SR-Code must belong to the same account
+  
   const user = users.find(u => u.role === 'user' && u.email === email && String(u.sid).toLowerCase() === sidInput);
   if (!user) {
     showNewPassBoxes(false);
     return toast('No account matches that Gsuite and SR-Code.', 'err');
   }
 
-  // latest request that is not finished yet
+  
   const request = [...resets].reverse().find(r => r.userId === user.id && r.status !== 'Completed');
 
-  // no request yet (or the last one was rejected): send a new one
+  
   if (!request || request.status === 'Rejected') {
     resets.push({ id: uid(), userId: user.id, email: user.email, sid: user.sid, date: today(), status: 'Pending', decidedDate: '' });
     notify('admin', `${user.name} (${user.sid}) requested a password reset.`);
@@ -83,7 +82,7 @@ $('#forgotForm').onsubmit = e => {
     return toast('Your request is still waiting for admin approval.');
   }
 
-  // approved: first show the password boxes, then save the new password
+  
   if ($('#fpNew').classList.contains('hidden')) {
     showNewPassBoxes(true);
     return toast('Approved! Enter your new password.');
