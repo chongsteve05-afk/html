@@ -151,7 +151,7 @@ $('#globalSearch').onkeydown = e => {
   renderBrowse();
 };
 
-// ===== dashboard =====
+
 function itemCard(item) {
   let html = '<article class="glass card">';
   html += item.img ? `<img src="${item.img}" alt="${esc(item.name)}">` : '<div class="noimg">No photo</div>';
@@ -177,14 +177,14 @@ function renderDash() {
     stat('My claims', myClaims) +
     stat('Credit points', getPoints(me.id));
 
-  // box with the credit point progress, made once
+  
   if (!$('#dashPoints')) $('#stats').insertAdjacentHTML('afterend', '<div id="dashPoints"></div>');
   $('#dashPoints').innerHTML = pointsMini();
 
   $('#recent').innerHTML = items.slice(0, 4).map(itemCard).join('') || empty;
 }
 
-// ===== report form =====
+
 setUpReportForm();
 fillCats($('#bCat'), 'All categories');
 
