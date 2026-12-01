@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Sign In | Found U </title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="authView" class="center">
+    <section class="glass auth-card">
+      <h1>Administrator sign in</h1>
+      <form id="adminLoginForm" class="form">
+        <input type="email" id="adminEmail" placeholder="Admin email" autocomplete="username" required>
+        <input type="password" id="adminPass" placeholder="Admin password" autocomplete="current-password" required>
+        <button class="btn">Log in as admin</button>
+        <p id="loginError" class="small hidden" role="alert"></p>
+        <p class="small">Demo: admin123@g.batstate-u.edu.ph / admin123</p>
+      </form>
+      <p class="small"><a href="index.html">Back to student sign in</a></p>
+    </section>
+  </main>
+
+  <div id="appView" class="app hidden">
+    <aside class="glass sidebar" id="sidebar">
+      <h2> Found U </h2>
+      <nav id="nav"></nav>
+      <button class="btn ghost" id="logout">Log out</button>
+    </aside>
+
+    <section class="content">
+      <header class="glass topbar">
+        <button class="icon menu" id="menuBtn" aria-label="Menu">☰</button>
+        <input id="globalSearch" type="search" placeholder="Search all items...">
+        <button class="icon" id="bell" aria-label="Notifications"><span id="badge" class="badge hidden"></span></button>
+      </header>
+      <div id="notifPanel" class="glass notif hidden"></div>
+
+      <section id="a-dash" class="view hidden">
+        <h2>Admin dashboard</h2>
+        <div class="stats" id="aStats"></div>
+        <h3>Reports summary</h3>
+        <div class="glass pad" id="aReport"></div>
+      </section>
+      <section id="a-items" class="view hidden">
+        <h2 id="aiTitle"></h2>
+        <div class="glass table-wrap" id="aiTable"></div>
+      </section>
+      <section id="a-claims" class="view hidden">
+        <h2>Manage claim requests</h2>
+        <div class="glass table-wrap" id="acTable"></div>
+      </section>
+      <section id="a-certs" class="view hidden">
+        <h2>Certificate requests</h2>
+        <div id="acertBody"></div>
+      </section>
+      <section id="a-resets" class="view hidden">
+        <h2>Password reset requests</h2>
+        <div id="arBody"></div>
+      </section>
+      <section id="a-users" class="view hidden">
+        <h2>Registered users</h2>
+        <div class="glass table-wrap" id="auTable"></div>
+      </section>
+
+        <section id="a-logs" class="view hidden">
+            <h2>Activity logs</h2>
+            <div class="glass table-wrap" id="alTable"></div>
+      <section id="v-report" class="view hidden">
+        <h2 id="reportTitle">Edit report</h2>
+        <form id="reportForm" class="glass pad form">
+          <select id="rType"><option value="lost">Lost item</option><option value="found">Found item</option></select>
+          <input id="rName" placeholder="Item name" required>
+          <select id="rCat" required></select>
+          <textarea id="rDesc" rows="3" placeholder="Description (color, brand, marks...)" required></textarea>
+          <label id="dateLabel">Date lost</label>
+          <input type="date" id="rDate" required>
+          <input id="rLoc" placeholder="Location" required>
+          <label>Item image (optional)</label>
+          <input type="file" id="rImg" accept="image/*">
+          <img id="preview" class="preview hidden" alt="Preview">
+          <button class="btn">Save changes</button>
+        </form>
+      </section>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal" class="glass">
+    <button class="icon close" onclick="this.closest('dialog').close()" aria-label="Close">✕</button>
+    <div id="modalBody"></div>
+  </dialog>
+
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+  <script src="minimap.js"></script>
+</body>
+</html>

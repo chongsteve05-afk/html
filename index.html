@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Found U </title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="authView" class="center">
+    <section class="glass auth-card">
+      <h1>Found U </h1>
+      <form id="loginForm" class="form">
+        <input type="email" id="loginEmail" placeholder="Gsuite" required>
+        <input type="password" id="loginPass" placeholder="Password" required>
+        <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+        <button class="btn">Log in</button>
+        <p class="small"><a href="#" id="forgotLink">Forgot password?</a> | <a href="#" data-form="registerForm">Create account</a> | <a href="admin.html">Admin</a></p>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <input id="regName" placeholder="Full name" required>
+        <input id="regSid" placeholder="Student SR-Code" required>
+        <input type="email" id="regEmail" placeholder="Gsuite" required>
+        <input type="password" id="regPass" placeholder="Password (min 6 characters)" required>
+        <input type="password" id="regConfirm" placeholder="Confirm password" required>
+        <button class="btn">Create account</button>
+        <p class="small">Already registered? <a href="#" data-form="loginForm">Log in</a></p>
+      </form>
+    </section>
+  </main>
+
+  <div id="appView" class="app hidden">
+    <aside class="glass sidebar" id="sidebar">
+      <h2> Found U </h2>
+      <nav id="nav"></nav>
+      <button class="btn ghost" id="logout">Log out</button>
+    </aside>
+
+    <section class="content">
+      <header class="glass topbar">
+        <button class="icon menu" id="menuBtn" aria-label="Menu">☰</button>
+        <input id="globalSearch" type="search" placeholder="Search all items...">
+        <button class="icon" id="bell" aria-label="Notifications"><span id="badge" class="badge hidden"></span></button>
+      </header>
+      <div id="notifPanel" class="glass notif hidden"></div>
+
+      <section id="v-dashboard" class="view">
+        <h2 id="welcome"></h2>
+        <div class="stats" id="stats"></div>
+        <h3>Recently reported</h3>
+        <div class="grid" id="recent"></div>
+      </section>
+
+      <section id="v-report" class="view hidden">
+        <h2 id="reportTitle">Report item</h2>
+        <form id="reportForm" class="glass pad form">
+          <select id="rType"><option value="lost">Lost item</option><option value="found">Found item</option></select>
+          <input id="rName" placeholder="Item name" required>
+          <select id="rCat" required></select>
+          <textarea id="rDesc" rows="3" placeholder="Description (color, brand, marks...)" required></textarea>
+          <label id="dateLabel">Date lost</label>
+          <input type="date" id="rDate" required>
+          <input id="rLoc" placeholder="Location" list="zoneList" required>
+          <datalist id="zoneList"><option value="CAS"><option value="CTE"><option value="CABEIHSM"><option value="Hostel"><option value="CICS"><option value="HEV"><option value="Science Bldg"><option value="Gymnasium"><option value="CIT"><option value="T. Valencia"><option value="Food Area"><option value="Student Ctr"><option value="Elementary"><option value="Main Entrance"></datalist>
+          <label>Item image (optional)</label>
+          <input type="file" id="rImg" accept="image/*">
+          <img id="preview" class="preview hidden" alt="Preview">
+          <button class="btn">Submit report</button>
+        </form>
+      </section>
+
+      <section id="v-browse" class="view hidden">
+        <h2>Browse items</h2>
+        <div class="glass pad filters">
+          <input id="bSearch" placeholder="Search name, description, location">
+          <select id="bCat"></select>
+          <select id="bType"><option value="">Found U</option><option value="lost">Lost</option><option value="found">Found</option></select>
+          <select id="bStatus"><option value="">Any status</option><option>Open</option><option>Claimed</option><option>Returned</option></select>
+        </div>
+        <div class="grid" id="browseGrid"></div>
+      </section>
+
+      <section id="v-claims" class="view hidden">
+        <h2>Claim requests</h2>
+        <form id="claimForm" class="glass pad form">
+          <select id="cItem" required></select>
+          <textarea id="cProof" rows="3" placeholder="Proof of ownership (serial number, unique marks, photos you can show...)" required></textarea>
+          <textarea id="cInfo" rows="2" placeholder="Additional information (optional)"></textarea>
+          <button class="btn">Send claim request</button>
+        </form>
+        <h3>My claim requests</h3>
+        <div id="claimList" class="glass table-wrap"></div>
+      </section>
+
+      
+      <section id="v-profile" class="view hidden">
+        <h2>My profile</h2>
+        <div class="two">
+          <form id="profileForm" class="glass pad form">
+            <h3>Personal information</h3>
+            <input id="pName" placeholder="Full name" required>
+            <input id="pSid" placeholder="Student ID" required>
+            <input id="pEmail" disabled>
+            <button class="btn">Save changes</button>
+          </form>
+          <form id="passForm" class="glass pad form">
+            <h3>Change password</h3>
+            <input type="password" id="oldPass" placeholder="Current password" required>
+            <input type="password" id="newPass" placeholder="New password (min 6)" required>
+            <button class="btn">Update password</button>
+          </form>
+        </div>
+        <h3>My submitted reports</h3>
+        <div id="myReports" class="glass table-wrap"></div>
+      </section>
+
+      <section id="v-points" class="view hidden">
+        <h2>Credit points</h2>
+        <div id="ptsBody"></div>
+      </section>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal" class="glass">
+    <button class="icon close" onclick="this.closest('dialog').close()" aria-label="Close">✕</button>
+    <div id="modalBody"></div>
+  </dialog>
+
+  <script src="common.js"></script>
+  <script src="node.js"></script>
+  <script src="minimap.js"></script>
+</body>
+</html>
