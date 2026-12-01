@@ -7,11 +7,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <img src="logo.png" class="logo">
-  <img src="bisu.jpg" class="logo">
   <main id="authView" class="center">
+    <img src="bisu.jpg" class="bisu-logo" alt="BatStateU logo">
+    <div class="login-wrap">
+    <div class="login-head">
+      <h1>FOUND.U</h1>
+      <p class="welcome-text">Hello, Welcome!</p>
+    </div>
     <section class="glass auth-card">
-      <h1> Found U </h1>
+      <img src="found-u.png" class="found-logo" alt="Found U logo">
       <form id="loginForm" class="form">
         <input type="email" id="loginEmail" placeholder="Gsuite" required>
         <input type="password" id="loginPass" placeholder="Password" required>
@@ -30,6 +34,7 @@
         <p class="small">Already registered? <a href="#" data-form="loginForm">Log in</a></p>
       </form>
     </section>
+    </div>
   </main>
 
   <div id="appView" class="app hidden">
