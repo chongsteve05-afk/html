@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#dc2626">
   <title> Found U </title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -48,7 +49,8 @@
       <header class="glass topbar">
         <button class="icon menu" id="menuBtn" aria-label="Menu">☰</button>
         <input id="globalSearch" type="search" placeholder="Search all items...">
-        <button class="icon" id="bell" aria-label="Notifications"><span id="badge" class="badge hidden"></span></button>
+        <button class="icon" id="qrBtn" aria-label="Show QR code to open Found U on a phone" title="Share via QR code"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h3M20 18v3h-2" stroke-linecap="round"/></svg></button>
+        <button class="icon" id="bell" aria-label="Notifications">🔔<span id="badge" class="badge hidden"></span></button>
       </header>
       <div id="notifPanel" class="glass notif hidden"></div>
 
@@ -138,5 +140,6 @@
   <script src="common.js"></script>
   <script src="node.js"></script>
   <script src="minimap.js"></script>
+  <script src="qr.js"></script>
 </body>
 </html>
