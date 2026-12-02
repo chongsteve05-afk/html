@@ -1,4 +1,3 @@
-// QR share button (student page). Needs the #qrBtn button in index.html and common.js loaded first.
 (function () {
   const button = $('#qrBtn');
   if (!button) return;
