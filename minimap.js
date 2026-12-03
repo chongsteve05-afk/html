@@ -1,47 +1,41 @@
 (function () {
   
   const BUILDINGS = [
-    ['CAS', 'red', 10, 28, 98, 62, 11],
-    ['CTE', 'white', 120, 28, 98, 62, 11],
-    ['CABEIHSM', 'dark', 230, 28, 98, 62, 11],
-    ['Hostel', 'pink', 340, 28, 98, 62, 11],
-    ['CICS', 'white', 10, 112, 98, 62, 11],
-    ['HEV', 'red', 120, 112, 98, 62, 11],
-    ['Science Bldg', 'pink', 230, 112, 98, 62, 10.5],
-    ['Gymnasium', 'dark', 340, 112, 98, 62, 10.5],
-    ['CIT', 'dark', 10, 236, 68, 52, 10.5],
-    ['T. Valencia', 'pink', 87, 236, 76, 52, 10],
-    ['Food Area', 'red', 170, 236, 48, 52, 8.5],
-    ['Student Ctr', 'white', 232, 236, 66, 52, 9.5],
-    ['Elementary', 'dark', 308, 236, 68, 52, 10],
-    ['Main Entrance', 'red', 189, 352, 72, 34, 8.5]
+    ['Main Entrance', 'red', 10, 28, 98, 62, 11],
+    ['CET', 'white', 120, 28, 98, 62, 11],
+    ['ComLab', 'dark', 230, 28, 98, 62, 11],
+    ['School Library', 'pink', 340, 28, 98, 62, 11],
+    ['Cashier', 'white', 10, 112, 98, 62, 11],
+    ['Clinic', 'red', 120, 112, 98, 62, 11],
+    ['HEV', 'pink', 230, 112, 98, 62, 10.5],
+    ['Cafeteria', 'dark', 340, 112, 98, 62, 10.5],
+    ['CICS', 'dark', 10, 236, 68, 52, 10.5],
+    ['CABEINM', 'pink', 87, 236, 76, 52, 10],
+    ['Gymnasium', 'red', 170, 236, 48, 52, 8.5],
+    ['CTE', 'white', 232, 236, 66, 52, 9.5],
+    ['CIT', 'dark', 310, 236, 68, 52, 10.5]
   ];
 
   
   const WORDS = {
-    'CAS': ['cas'],
-    'CTE': ['cte'],
-    'CABEIHSM': ['cabeihsm', 'cabe'],
-    'Hostel': ['hostel'],
-    'CICS': ['cics'],
-    'HEV': ['hev'],
-    'Science Bldg': ['science\\w*', 'sci bldg'],
-    'Gymnasium': ['gym\\w*', 'court'],
-    'CIT': ['cit'],
-    'T. Valencia': ['t\\.? ?valencia', 'valencia'],
-    'Food Area': ['food', 'canteen', 'cafeteria', 'cafe'],
-    'Student Ctr': ['student (center|centre|ctr)'],
-    'Elementary': ['elementary'],
-    'Main Entrance': ['main entrance', 'entrance', 'gate', 'guard']
+    'Main Entrance': ['main', 'entrance', 'gate', 'front'],
+    'Cashier': ['cashier', 'payment', 'fees', 'finance'],
+    'Clinic': ['clinic', 'medical', 'health'],
+    'ComLab': ['department', 'cet', 'college of engineering and technology'],
+    'School Library': ['library', 'lib', 'books', 'reading', 'study'],
+    'HEV': ['hev', 'ICT center'],
+    'Cafeteria': ['cafeteria', 'canteen', 'food'],
+    'CICS': ['CICS', 'computer science', 'information technology', 'ICT'],
+    'CABEINM': ['CABEINM', 'college of accountancy and business administration', 'business', 'accountancy'],
+    'CIT': ['building 10', 'CIT', 'college of industrial technology', 'industrial technology'],
+    'Gymnasium': ['gym', 'sports facility'],
+    'CTE': ['building 11', 'CTE', 'college of teacher education', 'teacher education'],
   };
 
   const MAP_WIDTH = 448;
   const MAP_HEIGHT = 410;
   const WHOLE_MAP = [0, 0, MAP_WIDTH, MAP_HEIGHT];
 
-  // ---- Locate Me calibration (EDIT THESE) ----
-  // lat/lng of the map's top-left corner and how many metres one SVG unit covers.
-  // Placeholder values (Mabini, Batangas). Replace with your campus's real corner coordinates.
   const GEO = { lat: 13.7200, lng: 120.9000, metersPerUnit: 0.9 };
 
   function fmtDist(m) {
