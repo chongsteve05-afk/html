@@ -4,7 +4,7 @@ let claimItem = '';
 const userNav = [
   ['v-dashboard', '', 'Dashboard'],let claimItem = ''; 
 
-const userNav = [
+const users= [
   ['v-dashboard', '', 'Dashboard'],
   ['v-report', 'lost', 'Report lost'],
   ['v-report', 'found', 'Report found'],
