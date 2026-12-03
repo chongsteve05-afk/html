@@ -9,63 +9,20 @@
 </head>
 <body>
   <main id="authView" class="center">
-    <img src="bisu.jpg" class="bisu-logo" alt="BatStateU logo">
-    <div class="login-wrap">
-    <div class="login-head">
-      <h1>FOUND.U</h1>
-      <p class="welcome-text">Hello, Welcome!</p>
-    </div>
-    <section class="glass auth-card">
-      <img src="found-u.png" class="found-logo" alt="Found U logo">
-      <div class="auth-switch" role="tablist" aria-label="Sign in options">
-        <button type="button" class="auth-tab active" data-form="loginForm" role="tab" aria-selected="true">Log in</button>
-        <button type="button" class="auth-tab" data-form="registerForm" role="tab" aria-selected="false">Create account</button>
-        <button type="button" class="auth-tab" data-form="adminLoginForm" role="tab" aria-selected="false">Admin</button>
-      </div>
-      <form id="loginForm" class="form">
-        <input type="email" id="loginEmail" placeholder="Gsuite" required>
-        <input type="password" id="loginPass" placeholder="Password" required>
-        <label class="check"><input type="checkbox" id="remember"> Remember me</label>
-        <button class="btn">Log in</button>
-        <p class="small"><a href="#" data-form="termsForm">Terms &amp; agreement</a></p>
-      </form>
-
-      <form id="registerForm" class="form hidden">
-        <input id="regName" placeholder="Full name" required>
-        <input id="regSid" placeholder="Student SR-Code" required>
-        <input type="email" id="regEmail" placeholder="Gsuite" required>
-        <input type="password" id="regPass" placeholder="Password (min 6 characters)" required>
-        <input type="password" id="regConfirm" placeholder="Confirm password" required>
-        <label class="check"><input type="checkbox" id="regTerms" required> I agree to the Terms &amp; agreement</label>
-        <button class="btn">Create account</button>
-        <p class="small">Already registered? <a href="#" data-form="loginForm">Log in</a> | <a href="#" data-form="termsForm">Terms &amp; agreement</a></p>
-      </form>
-
-      <form id="adminLoginForm" class="form hidden"><!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#dc2626">
-  <title> Found U </title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main id="authView" class="center">
-    <img src="bisu.jpg" class="bisu-logo" alt="BatStateU logo">
+    <img src="bisu.jpg" class="bisu-logo" alt="BatStateU logo" width="80" height="80" decoding="async">
     <div class="login-wrap">
       <div class="login-head">
         <h1>FOUND.U</h1>
         <p class="welcome-text">Hello, Welcome!</p>
       </div>
 
-      <!-- Double slider: log in / sign up -->
+     
       <section class="glass auth-card slider" id="authSlider">
         <div class="pane login-pane">
           <form id="loginForm" class="form">
             <h2 class="pane-title">Log in</h2>
-            <input type="email" id="loginEmail" placeholder="Gsuite" required>
-            <input type="password" id="loginPass" placeholder="Password" required>
+            <input type="email" id="loginEmail" placeholder="Gsuite" autocomplete="username" required>
+            <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required>
             <label class="check"><input type="checkbox" id="remember"> Remember me</label>
             <button class="btn">Log in</button>
             <p class="small mobile-only">No account yet? <a href="#" data-form="registerForm">Sign up</a></p>
@@ -90,13 +47,13 @@
         <div class="overlay-container" aria-hidden="false">
           <div class="overlay">
             <div class="overlay-panel overlay-left">
-              <img src="found-u.png" class="found-logo" alt="Found U logo">
+              <img src="found-u.png" class="found-logo" alt="Found U logo" width="72" height="72" loading="lazy" decoding="async">
               <h2>Welcome back!</h2>
               <p>Already have an account? Log in to check your reports and claims.</p>
               <button type="button" class="btn ghost-light" data-form="loginForm">Log in</button>
             </div>
             <div class="overlay-panel overlay-right">
-              <img src="found-u.png" class="found-logo" alt="Found U logo">
+              <img src="found-u.png" class="found-logo" alt="Found U logo" width="72" height="72" loading="lazy" decoding="async">
               <h2>New here?</h2>
               <p>Create an account to report lost and found items on campus.</p>
               <button type="button" class="btn ghost-light" data-form="registerForm">Sign up</button>
@@ -107,7 +64,7 @@
 
       <button type="button" class="btn admin-btn" id="adminBtn" data-form="adminLoginForm">Admin login</button>
 
-      <!-- Admin sign in and terms (shown one at a time) -->
+      
       <section class="glass auth-card auth-single hidden" id="authSingle">
         <form id="adminLoginForm" class="form hidden">
           <h2 class="pane-title">Administrator sign in</h2>

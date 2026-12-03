@@ -39,6 +39,16 @@
   const MAP_HEIGHT = 410;
   const WHOLE_MAP = [0, 0, MAP_WIDTH, MAP_HEIGHT];
 
+  // ---- Locate Me calibration (EDIT THESE) ----
+  // lat/lng of the map's top-left corner and how many metres one SVG unit covers.
+  // Placeholder values (Mabini, Batangas). Replace with your campus's real corner coordinates.
+  const GEO = { lat: 13.7200, lng: 120.9000, metersPerUnit: 0.9 };
+
+  function fmtDist(m) {
+    if (m < 1000) return Math.max(10, Math.round(m / 10) * 10) + ' m';
+    return (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km';
+  }
+
   const TITLES = {
     user: ['Campus map', 'Click the building where something went missing, then report it from here.'],
     pick: ['Pick the location on the map', 'Click the building where the item was lost or found. It fills in the Location field below.'],
@@ -126,7 +136,41 @@
 .fm-row:first-of-type { border-top: 0; }
 .fm-row > div { flex: 1 1 200px; min-width: 0; }
 .fm-row .fm-btn { padding: 5px 10px; font-size: .78rem; }
-@media (prefers-reduced-motion: reduce) { .fm-zone { transition: none; } .fm-new .fm-badge circle { animation: none; } }`;
+.fm-layout { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
+.fm-layout .fm-frame, .fm-layout .fm-info { margin-top: 0; }
+.fm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fm-search { flex: 1 1 12rem; min-width: 0; }
+.fm-q { width: 100%; min-height: 44px; padding: 0 14px; font: inherit; color: #2b0a0f; background: #fff; border: 1px solid rgba(220,38,38,.28); border-radius: 12px; }
+.fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fm-chip { min-height: 44px; padding: 0 16px; font: 600 .85rem "Segoe UI", system-ui, sans-serif; color: #7f1d1d; background: #fff; border: 1px solid #dc2626; border-radius: 999px; cursor: pointer; }
+.fm-chip.fm-on { color: #fff; background: #dc2626; }
+.fm-btn, .fm-reset { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.fm-btn:disabled { opacity: .6; cursor: wait; }
+.fm-row .fm-btn { min-height: 44px; }
+.fm-sub { margin: 10px 0 0; font-size: .9rem; color: #7f1d1d; }
+.fm-dim { opacity: .35; }
+.fm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fm-you-ring { fill: rgba(220,38,38,.25); transform-box: fill-box; transform-origin: center; animation: fmPulse 1.6s ease-in-out infinite; }
+.fm-you-dot { fill: #2b0a0f; stroke: #fff; stroke-width: 2; }
+.fm-x { position: absolute; top: 6px; right: 6px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #7f1d1d; font-size: 1.1rem; cursor: pointer; }
+.fm-drawer { position: relative; }
+/* >=900px: map + side drawer. Tools span the top. */
+@media (min-width: 900px) {
+  .fm-layout:not(.fm-single) { grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); align-items: start; }
+  .fm-tools { grid-column: 1 / -1; }
+  .fm-drawer { max-height: 34rem; overflow: auto; }
+  .fm-x { display: none; }
+}
+/* <900px: drawer becomes a bottom sheet that slides up (fixed needs no ancestor backdrop-filter) */
+@media (max-width: 899.98px) {
+  .fm-card { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.94); }
+  .fm-drawer { position: fixed; inset: auto 0 0 0; z-index: 60; max-height: 55dvh; overflow: auto; margin: 0; padding: 18px 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0; background: rgba(255,255,255,.98); box-shadow: 0 -10px 30px rgba(127,29,29,.3);
+    transform: translateY(105%); visibility: hidden; transition: transform .45s cubic-bezier(.22,1,.36,1), visibility 0s .45s; }
+  .fm-drawer.fm-open { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+}
+
+@media (prefers-reduced-motion: reduce) { .fm-drawer { transition: none !important; } .fm-you-ring { animation: none; } .fm-zone { transition: none; } .fm-new .fm-badge circle { animation: none; } }`;
   document.head.appendChild(style);
 
   
@@ -153,11 +197,26 @@
     return svg + '</g>';
   }
 
+  // Search + category chips + Locate me (user and admin maps only)
+  function toolsHtml(mode) {
+    let t = '<div class="fm-tools">';
+    t += '<label class="fm-search"><span class="fm-sr">Search reports on the map</span><input type="search" class="fm-q" placeholder="Search item or place" autocomplete="off"></label>';
+    t += '<div class="fm-chips" role="group" aria-label="Filter reports">';
+    t += '<button type="button" class="fm-chip fm-on" data-fm-filter="all" aria-pressed="true">All</button>';
+    t += '<button type="button" class="fm-chip" data-fm-filter="lost" aria-pressed="false">Lost</button>';
+    t += '<button type="button" class="fm-chip" data-fm-filter="found" aria-pressed="false">Found</button>';
+    if (mode === 'admin') t += '<button type="button" class="fm-chip" data-fm-filter="review" aria-pressed="false">Needs review</button>';
+    t += '</div><button type="button" class="fm-btn fm-locate">Locate me</button></div>';
+    return t;
+  }
+
   function drawMap(mode, id) {
     const roads1 = 'M8 100H440M8 205H440M224 100V352M114 100V205M334 100V205';
     const roads2 = 'M59 90V100M169 90V100M279 90V100M389 90V100M59 174V205M169 174V205M279 174V205M389 174V205M44 205V236M125 205V236M194 205V236M265 205V236M342 205V236';
 
     let html = `<h2>${TITLES[mode][0]}</h2><p class="fm-hint">${TITLES[mode][1]}</p>`;
+    html += '<div class="fm-layout' + (mode === 'pick' ? ' fm-single' : '') + '">';
+    if (mode !== 'pick') html += toolsHtml(mode);
     html += '<div class="fm-frame">';
     html += '<svg class="fm-svg" viewBox="0 0 448 410" role="group" aria-label="Interactive campus map. Click a building to zoom in.">';
     html += '<defs>';
@@ -169,10 +228,12 @@
     html += `<rect x="-300" y="-300" width="1048" height="1010" fill="url(#fmGrass${id})"/>`;
     html += `<g class="fm-roads"><path d="${roads1}"/><path d="${roads2}"/></g>`;
     BUILDINGS.forEach(b => html += drawBuilding(b, id));
+    html += '<g class="fm-you fm-hide" pointer-events="none"><circle class="fm-you-ring" r="16"/><circle class="fm-you-dot" r="5.5"/></g>';
     html += '</svg>';
     html += '<button type="button" class="fm-reset fm-hide">Zoom out</button>';
     html += '</div>';
-    html += '<div class="fm-info" aria-live="polite"></div>';
+    html += '<div class="fm-info' + (mode === 'pick' ? '' : ' fm-drawer') + '" aria-live="polite"></div>';
+    html += '</div>'; // end .fm-layout
     if (mode === 'admin') html += '<div class="fm-feed"></div>';
     return html;
   }
@@ -193,6 +254,29 @@
     let zoomedIn = false;
     let view = WHOLE_MAP.slice();
     let animation = 0;
+
+    // filter / locate state
+    let filter = 'all', query = '', here = null, onCampus = false, note = '', sheetClosed = false;
+    const queryBox = host.querySelector('.fm-q');
+    const locateBtn = host.querySelector('.fm-locate');
+    const youDot = host.querySelector('.fm-you');
+
+    function matches(item) {
+      if ((filter === 'lost' || filter === 'found') && item.type !== filter) return false;
+      if (filter === 'review' && item.verified) return false;
+      if (query && ![item.name, item.desc, item.loc, item.cat].join(' ').toLowerCase().includes(query)) return false;
+      return true;
+    }
+    function metresTo(name) {
+      const b = BUILDINGS.find(x => x[0] === name);
+      if (!here || !b) return null;
+      return Math.hypot(here.x - (b[2] + b[4] / 2) * GEO.metersPerUnit, here.y - (b[3] + b[5] / 2) * GEO.metersPerUnit);
+    }
+    function distLine(name) {
+      const d = metresTo(name);
+      return d == null ? '' : `<p class="fm-small">About ${fmtDist(d)} from you</p>`;
+    }
+    function noteHtml() { return note ? `<p class="fm-small">${escapeHtml(note)}</p>` : ''; }
 
     
 
@@ -238,6 +322,7 @@
 
     
     function zoomToBuilding(name, fillBox) {
+      sheetClosed = false;
       const g = [...host.querySelectorAll('.fm-zone')].find(el => el.dataset.zone === name);
       if (!g) return;
       selected = name;
@@ -248,6 +333,40 @@
     }
 
     
+
+    // Locate me: browser Geolocation -> map units -> pan to the user, measure distance to each building
+    function locate() {
+      if (!navigator.geolocation) { note = 'This browser cannot share your location.'; return draw(); }
+      locateBtn.disabled = true;
+      locateBtn.textContent = 'Locating…';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        here = {
+          x: (longitude - GEO.lng) * 111320 * Math.cos(GEO.lat * Math.PI / 180),
+          y: (GEO.lat - latitude) * 110574
+        };
+        const ux = here.x / GEO.metersPerUnit, uy = here.y / GEO.metersPerUnit;
+        onCampus = ux > -30 && ux < MAP_WIDTH + 30 && uy > -30 && uy < MAP_HEIGHT + 30;
+        sheetClosed = false;
+        selected = '';
+        if (onCampus) {
+          youDot.setAttribute('transform', `translate(${ux} ${uy})`);
+          zoomedIn = true;
+          zoomTo(viewAround(ux, uy, 200));
+          note = `You are on campus (accurate to about ${fmtDist(accuracy)}).`;
+        } else {
+          const away = Math.hypot(here.x - MAP_WIDTH * GEO.metersPerUnit / 2, here.y - MAP_HEIGHT * GEO.metersPerUnit / 2);
+          note = `You are about ${fmtDist(away)} from campus. Distances are measured from where you are.`;
+        }
+        locateBtn.disabled = false; locateBtn.textContent = 'Locate me';
+        draw();
+      }, err => {
+        note = err.code === 1 ? 'Location is blocked. Allow it in your browser settings, then try again.'
+          : err.code === 3 ? 'Finding your location timed out. Try again.' : 'Your position is not available right now.';
+        locateBtn.disabled = false; locateBtn.textContent = 'Locate me';
+        draw();
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    }
 
     function setLocationBox(text) {
       const box = document.getElementById('rLoc');
@@ -281,15 +400,39 @@
       return `<span class="fm-pill fm-lost">${lost} lost</span><span class="fm-pill fm-found">${found} found</span>`;
     }
 
+    function reportRow(item) {
+      const verb = item.type === 'found' ? 'Found' : 'Missing';
+      return '<div class="fm-row"><div>' +
+        `<span class="fm-pill fm-${item.type}">${item.type}</span><b>${escapeHtml(item.name)}</b>` +
+        `<div class="fm-small">${verb} ${showDate(item.date)}</div></div>` +
+        `<button type="button" class="fm-btn fm-ghost" data-act="view" data-id="${escapeHtml(item.id)}">View details</button></div>`;
+    }
+
+    function nearestHtml(byBuilding) {
+      const near = Object.keys(byBuilding).map(n => [n, metresTo(n)]).filter(p => p[1] != null)
+        .sort((p, q) => p[1] - q[1]).slice(0, 3);
+      if (!near.length) return '<p class="fm-small">No open reports match right now.</p>';
+      let t = '<h4 class="fm-sub">Nearest reports</h4>';
+      near.forEach(([n, d]) => {
+        t += `<div class="fm-row"><div><b>${escapeHtml(n)}</b><div class="fm-small">${fmtDist(d)} away · ${byBuilding[n].length} open</div></div>` +
+          `<button type="button" class="fm-btn fm-ghost" data-fm-zone="${escapeHtml(n)}">Show on map</button></div>`;
+      });
+      return t;
+    }
+
     function userPanel(byBuilding, allOpen) {
       if (selected) {
-        return `<b>${escapeHtml(selected)}</b><p>${pills(byBuilding[selected] || [])} open reports</p>` +
-          '<div class="fm-actions">' +
+        const list = byBuilding[selected] || [];
+        let t = `<b>${escapeHtml(selected)}</b>${distLine(selected)}<p>${pills(list)} open reports</p>`;
+        t += '<div class="fm-actions">' +
           '<button type="button" class="fm-btn" data-fm-report="lost">Report lost here</button>' +
           '<button type="button" class="fm-btn fm-ghost" data-fm-report="found">Report found here</button></div>';
+        if (!list.length) return t + '<p class="fm-small">Nothing matching is reported here.</p>';
+        list.forEach(item => t += reportRow(item));
+        return t;
       }
-      return `<b>Whole campus</b><p>${pills(allOpen)} open reports</p>` +
-        '<p class="fm-small">Click a building to report where something went missing.</p>';
+      let t = `<b>Whole campus</b><p>${pills(allOpen)} open reports</p>` + noteHtml();
+      return t + (here ? nearestHtml(byBuilding) : '<p class="fm-small">Tap a building to see its reports, or use Locate me to find the nearest ones.</p>');
     }
 
     function pickPanel() {
@@ -305,11 +448,11 @@
         const other = (byBuilding.Other || []).length;
         let text = `<b>Whole campus</b><p>${pills(allOpen)} open reports · <span class="fm-pill fm-warn">${waiting} awaiting verification</span>`;
         if (other) text += ` · ${other} at other locations`;
-        return text + '</p><p class="fm-small">Click a building to see its reports.</p>';
+        return text + '</p>' + noteHtml() + '<p class="fm-small">Click a building to see its reports.</p>';
       }
 
       const list = byBuilding[selected] || [];
-      let text = `<b>${escapeHtml(selected)}</b>`;
+      let text = `<b>${escapeHtml(selected)}</b>` + distLine(selected);
       if (list.length === 0) return text + '<p>No open reports here.</p>';
 
       list.forEach(item => {
@@ -348,7 +491,8 @@
 
     function draw() {
       
-      const allOpen = getItems().filter(i => i && i.status === 'Open' && (i.type === 'lost' || i.type === 'found'));
+      const allOpen = getItems().filter(i => i && i.status === 'Open' && (i.type === 'lost' || i.type === 'found')).filter(matches);
+      const filtering = filter !== 'all' || query !== '';
       const byBuilding = {};
       allOpen.forEach(item => {
         const name = findBuilding(item.loc) || 'Other';
@@ -363,6 +507,7 @@
         badge.classList.toggle('fm-hide', list.length === 0);
         badge.querySelector('text').textContent = list.length;
         g.classList.toggle('fm-active', name === selected);
+        g.classList.toggle('fm-dim', filtering && list.length === 0);
         g.classList.toggle('fm-new', mode === 'admin' && list.some(i => !i.verified));
         g.setAttribute('aria-pressed', name === selected);
         g.setAttribute('aria-label', name + ': ' + list.length + (list.length === 1 ? ' open report' : ' open reports'));
@@ -376,6 +521,19 @@
       if (mode === 'admin') {
         info.innerHTML = adminPanel(byBuilding, allOpen);
         feed.innerHTML = latestReports();
+      }
+
+      // chips + drawer state (bottom sheet on phones, side drawer on desktop)
+      host.querySelectorAll('[data-fm-filter]').forEach(chip => {
+        const on = chip.dataset.fmFilter === filter;
+        chip.classList.toggle('fm-on', on);
+        chip.setAttribute('aria-pressed', on);
+      });
+      youDot.classList.toggle('fm-hide', !onCampus);
+      if (mode !== 'pick') {
+        const open = !sheetClosed && (selected || here || note);
+        info.classList.toggle('fm-open', !!open);
+        if (open) info.insertAdjacentHTML('afterbegin', '<button type="button" class="fm-x" data-fm-close aria-label="Close details">✕</button>');
       }
     }
 
@@ -414,10 +572,24 @@
 
     resetButton.addEventListener('click', zoomOut);
 
+    if (queryBox) {
+      queryBox.addEventListener('input', () => { query = queryBox.value.trim().toLowerCase(); draw(); });
+      queryBox.addEventListener('keydown', e => {          // Enter jumps to the first matching building
+        if (e.key !== 'Enter') return;
+        const first = BUILDINGS.map(b => b[0]).find(n => host.querySelector(`.fm-zone[data-zone="${n}"] .fm-badge:not(.fm-hide)`));
+        if (first) zoomToBuilding(first, false);
+      });
+    }
+
     // data changed in another tab (student or admin page)
     window.addEventListener('datachanged', draw);
 
     host.addEventListener('click', e => {
+      const chip = e.target.closest('[data-fm-filter]');
+      if (chip) { filter = chip.dataset.fmFilter; return draw(); }
+      if (e.target.closest('.fm-locate')) return locate();
+      if (e.target.closest('[data-fm-close]')) { sheetClosed = true; return zoomOut(); }
+
       const reportButton = e.target.closest('[data-fm-report]');
       if (reportButton) return reportHere(reportButton.dataset.fmReport);
 
