@@ -25,6 +25,7 @@ a { color: var(--accent); }
 h2 { margin-bottom: 16px; }
 h3 { margin: 22px 0 12px; }
 
+.bisu-logo { position: fixed; top: 12px; left: 12px; width: 80px; height: 80px; object-fit: contain; z-index: 10; }
 
 .glass {
   background: var(--glass);
