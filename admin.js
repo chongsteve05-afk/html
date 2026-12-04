@@ -7,7 +7,6 @@ const adminNav = [
   ['a-items', 'found', 'Found items'],
   ['a-claims', '', 'Claim requests'],
   ['a-certs', '', 'Certificate requests'],
-  ['a-resets', '', 'Password resets'],
   ['a-users', '', 'Users'],
   ['a-logs', '', 'Activity logs']
 ];
@@ -16,7 +15,6 @@ renderers['a-dash'] = renderAdminDash;
 renderers['a-items'] = renderAdminItems;
 renderers['a-claims'] = renderAdminClaims;
 renderers['a-certs'] = renderAdminCerts;
-renderers['a-resets'] = renderResets;
 renderers['a-users'] = renderUsers;
 renderers['a-logs'] = renderLogs;
 renderers['v-report'] = openReport;
@@ -147,8 +145,7 @@ function renderAdminDash() {
     stat('Found reports', countType('found')) +
     stat('Pending claims', countClaims('Pending')) +
     stat('Awaiting verification', items.filter(i => !i.verified).length) +
-    stat('Pending certificates', certs.filter(c => c.status === 'Pending').length) +
-    stat('Password resets', resets.filter(r => r.status === 'Pending').length);
+    stat('Pending certificates', certs.filter(c => c.status === 'Pending').length);
 
   $('#aReport').innerHTML =
     `<p>Open: <b>${countStatus('Open')}</b> · Claimed: <b>${countStatus('Claimed')}</b> · Returned: <b>${countStatus('Returned')}</b></p>` +
@@ -226,38 +223,6 @@ function decide(id, approve) {
 }
 
 
-function renderResets() {
-  let html = '<p class="small left">Confirm the person\'s identity (school ID or in person) before approving. After approval, the user sets a new password from the Forgot password screen.</p>';
-  html += '<div class="glass table-wrap">';
-  if (resets.length === 0) {
-    html += '<p class="empty">No password reset requests.</p>';
-  } else {
-    html += '<table><tr><th>Name</th><th>Student ID</th><th>Gsuite</th><th>Requested</th><th>Status</th><th>Decision</th></tr>';
-    [...resets].reverse().forEach(r => {
-      const user = users.find(u => u.id === r.userId);
-      let buttons = '-';
-      if (r.status === 'Pending') {
-        buttons = `<button class="btn sm" data-act="reset-approve" data-id="${r.id}">Approve</button>` +
-                  `<button class="btn sm danger" data-act="reset-reject" data-id="${r.id}">Reject</button>`;
-      }
-      html += `<tr><td>${esc(user ? user.name : '-')}</td><td>${esc(r.sid)}</td><td>${esc(r.email)}</td><td>${r.date}</td>` +
-              `<td><span class="pill ${r.status}">${r.status}</span></td><td>${buttons}</td></tr>`;
-    });
-    html += '</table>';
-  }
-  $('#arBody').innerHTML = html + '</div>';
-}
-function resetDecide(id, approve) {
-  if (!me || me.role !== 'admin') return;
-  const request = resets.find(r => r.id === id);
-  if (!request || request.status !== 'Pending') return;
-  request.status = approve ? 'Approved' : 'Rejected';
-  request.decidedDate = today();
-  save();
-  logAction(`${request.status} password reset request from ${request.email}`);
-  toast('Reset request ' + request.status.toLowerCase() + '.');
-  renderResets();
-}
 function renderUsers() {
   const list = users.filter(u => u.role === 'user');
   if (list.length === 0) {
@@ -505,8 +470,6 @@ document.addEventListener('click', e => {
   if (act === 'del') deleteItem(id);
   if (act === 'approve') decide(id, true);
   if (act === 'reject') decide(id, false);
-  if (act === 'reset-approve') resetDecide(id, true);
-  if (act === 'reset-reject') resetDecide(id, false);
   if (act === 'cert-approve') certDecide(id, true);
   if (act === 'cert-reject') certDecide(id, false);
   if (act === 'cert-release') releaseDialog(id);
@@ -568,7 +531,7 @@ document.addEventListener('submit', e => {
 });
 
 
-window.addEventListener('datachanged', () => refreshView(['a-dash', 'a-items', 'a-claims', 'a-certs', 'a-resets', 'a-users']));
+window.addEventListener('datachanged', () => refreshView(['a-dash', 'a-items', 'a-claims', 'a-certs', 'a-users']));
 
 
 const adminId = sessionStorage.getItem('adminSession');
