@@ -9,7 +9,7 @@
 </head>
 <body>
   <main id="authView" class="center">
-
+    <!-- Floating top-right navigation (stays above the background and map layers) -->
     <nav class="top-right-nav" aria-label="Quick links">
       <button type="button" class="pill-btn" id="adminBtn" data-form="adminLoginForm">Admin Login</button>
       <button type="button" class="pill-btn" id="aboutBtn">About Us</button>
@@ -53,15 +53,15 @@
           <div class="overlay">
             <div class="overlay-panel overlay-left">
               <img src="found-u.png" class="found-logo" alt="Found U logo" width="72" height="72" loading="lazy" decoding="async">
-              <h2>HELLO USER, WELLCOME</h2>
-              <p>Create an account to report lost and found items on campus. Muchas Gracias!</p>
+              <h2>Welcome back!</h2>
+              <p>Already have an account? Log in to check your reports and claims.</p>
               <button type="button" class="btn ghost-light" data-form="loginForm">Log in</button>
             </div>
             <div class="overlay-panel overlay-right">
               <img src="found-u.png" class="found-logo" alt="Found U logo" width="72" height="72" loading="lazy" decoding="async">
               <h2>WELCOME BACK, USER!</h2>
-              <p>Please log in to access your account.</p>
-              <button type="button" class="btn ghost-light" data-form="registerForm">Sign up</button>
+              <p>Great to see you again! Log in to check your reports and claims.</p>
+              <button type="button" class="btn ghost-light" data-form="loginForm">Sign in</button>
             </div>
           </div>
         </div>
@@ -127,7 +127,7 @@
           <label id="dateLabel">Date lost</label>
           <input type="date" id="rDate" required>
           <input id="rLoc" placeholder="Location" list="zoneList" required>
-          <datalist id="zoneList"><option value="CAS"><option value="CTE"><option value="CABEIHSM"><option value="Hostel"><option value="CICS"><option value="HEV"><option value="Science Bldg"><option value="Gymnasium"><option value="CIT"><option value="T. Valencia"><option value="Food Area"><option value="Student Ctr"><option value="Elementary"><option value="Main Entrance"></datalist>
+          <datalist id="zoneList"><option value="Main Entrance"><option value="Clinic &amp; Cashier Office"><option value="CET"><option value="Library"><option value="HEV &amp; Cafeteria"><option value="CICS"><option value="CABEIHM"><option value="CTE"><option value="Gym"><option value="CAS"></datalist>
           <label>Item image (optional)</label>
           <input type="file" id="rImg" accept="image/*">
           <img id="preview" class="preview hidden" alt="Preview">
@@ -169,12 +169,6 @@
             <input id="pEmail" disabled>
             <button class="btn">Save changes</button>
           </form>
-          <form id="passForm" class="glass pad form">
-            <h3>Change password</h3>
-            <input type="password" id="oldPass" placeholder="Current password" required>
-            <input type="password" id="newPass" placeholder="New password (min 6)" required>
-            <button class="btn">Update password</button>
-          </form>
         </div>
         <h3>My submitted reports</h3>
         <div id="myReports" class="glass table-wrap"></div>
@@ -197,6 +191,6 @@
   <script src="node.js"></script>
   <script src="minimap.js"></script>
   <script src="qr.js"></script>
-  <script src="about.js"></script>
+  <script src="nav.js"></script>
 </body>
 </html>
