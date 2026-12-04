@@ -12,14 +12,18 @@ body {
   min-height: 100vh;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--text);
-  background: linear-gradient(135deg, #991b1b 0%, #dc2626 32%, #fecaca 66%, #ffffff 100%) fixed;
+  background: #2a0a0e; /* fallback colour while the photo loads */
 }
 
-body::before, body::after {
-  content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(80px);
+
+:root { --bg-photo: url('BSU.jpg'); }
+body::before, body::after { content: ""; position: flex; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  background: var(--bg-photo) 40% center / cover no-repeat;
 }
-body::before { width: 380px; height: 380px; background: #ffffff; top: -80px; left: -80px; opacity: .6; }
-body::after  { width: 420px; height: 420px; background: #ef4444; bottom: -120px; right: -100px; opacity: .35; }
+body::after { 
+  background: linear-gradient(180deg, rgba(60, 8, 14, .74) 0%, rgba(127, 29, 29, .52) 45%, rgba(35, 5, 9, .80) 100%);
+}
 .hidden { display: none !important; }
 a { color: var(--accent); }
 h2 { margin-bottom: 16px; }
@@ -258,7 +262,7 @@ dialog { max-height: 92dvh; overflow-y: auto; }
   .toolbar select { width: 100%; }
 }
 
-/* ===== Double slider: log in / sign up ===== */
+
 .login-wrap { width: min(820px, 100%); }
 .login-wrap .auth-card.slider { padding: 0; width: 100%; position: relative; overflow: hidden; min-height: 600px; }
 .login-wrap .auth-card.slider:hover { transform: none; }
@@ -397,4 +401,51 @@ input[type=checkbox] { width: 1.25rem; height: 1.25rem; }
   .slider.right-active .login-pane { transform: translateY(-2rem); }
   .slider.right-active .register-pane { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: transform .55s var(--ease), opacity .4s ease, visibility 0s; }
   .center { align-content: start; padding-top: clamp(4rem, 16vw, 5rem); }
+}
+
+/* ===== Seamless logo (no box behind it) =====
+   bisu-logo.png is a real transparent PNG (the white JPEG background was removed),
+   so it blends with the photo. Fallback if you ever use a JPEG logo again:
+   mix-blend-mode: multiply (light bg) or screen (dark bg). */
+.bisu-logo {
+  background: transparent; border: 0; box-shadow: none; border-radius: 0;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .45));
+}
+
+/* ===== Floating top-right nav: Admin Login + About Us ===== */
+.top-right-nav {
+  position: fixed; z-index: 100;
+  top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  display: flex; gap: .6rem; align-items: center;
+}
+.top-right-nav .pill-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--tap); padding: 0 1.25rem; margin: 0;
+  font: 600 .95rem/1 "Segoe UI", system-ui, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
+  color: #fff; background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  transition: all .3s ease;
+}
+.top-right-nav .pill-btn:hover,
+.top-right-nav .pill-btn:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(220, 38, 38, .62); border-color: #fecaca;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .38), 0 0 18px rgba(248, 113, 113, .65);
+  outline: none;
+}
+.top-right-nav .pill-btn:active { transform: translateY(0); }
+
+/* toasts also live top-right: drop them below the nav on the sign-in screen */
+body:has(#authView:not(.hidden)) .toast { top: calc(var(--tap) + 28px); }
+
+@media (max-width: 600px) {
+  .top-right-nav { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); gap: .4rem; }
+  .top-right-nav .pill-btn { padding: 0 .9rem; font-size: .8rem; }
+  .center { padding-top: 5.5rem; }
+  body:has(#authView:not(.hidden)) .toast { top: calc(var(--tap) + 20px); }
+}
+@media (max-width: 340px) { /* tiny phones: stack so the logo keeps its space */
+  .top-right-nav { flex-direction: column; align-items: flex-end; gap: .35rem; }
 }
