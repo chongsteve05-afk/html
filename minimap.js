@@ -1,35 +1,29 @@
 (function () {
   
   const BUILDINGS = [
-    ['Main Entrance', 'red', 10, 28, 98, 62, 11],
-    ['CET', 'white', 120, 28, 98, 62, 11],
-    ['ComLab', 'dark', 230, 28, 98, 62, 11],
-    ['School Library', 'pink', 340, 28, 98, 62, 11],
-    ['Cashier', 'white', 10, 112, 98, 62, 11],
-    ['Clinic', 'red', 120, 112, 98, 62, 11],
-    ['HEV', 'pink', 230, 112, 98, 62, 10.5],
-    ['Cafeteria', 'dark', 340, 112, 98, 62, 10.5],
-    ['CICS', 'dark', 10, 236, 68, 52, 10.5],
-    ['CABEINM', 'pink', 87, 236, 76, 52, 10],
-    ['Gymnasium', 'red', 170, 236, 48, 52, 8.5],
-    ['CTE', 'white', 232, 236, 66, 52, 9.5],
-    ['CIT', 'dark', 310, 236, 68, 52, 10.5]
+    ['Main Entrance', 'dark', 142, 324, 164, 54, 12.5],
+    ['Clinic & Cashier Office', 'red', 14, 206, 124, 64, 10, ['Clinic &', 'Cashier Office']],
+    ['CET', 'white', 162, 206, 124, 64, 12],
+    ['Library', 'pink', 310, 206, 124, 64, 12],
+    ['HEV & Cafeteria', 'white', 14, 114, 124, 64, 10.5],
+    ['CICS', 'dark', 162, 114, 124, 64, 12],
+    ['CABEIHM', 'red', 310, 114, 124, 64, 12],
+    ['CTE', 'pink', 14, 22, 124, 64, 12],
+    ['Gym', 'red', 162, 22, 124, 64, 12],
+    ['CAS', 'dark', 310, 22, 124, 64, 12]
   ];
 
-  
   const WORDS = {
-    'Main Entrance': ['main', 'entrance', 'gate', 'front'],
-    'Cashier': ['cashier', 'payment', 'fees', 'finance'],
-    'Clinic': ['clinic', 'medical', 'health'],
-    'ComLab': ['department', 'cet', 'college of engineering and technology'],
-    'School Library': ['library', 'lib', 'books', 'reading', 'study'],
-    'HEV': ['hev', 'ICT center'],
-    'Cafeteria': ['cafeteria', 'canteen', 'food'],
-    'CICS': ['CICS', 'computer science', 'information technology', 'ICT'],
-    'CABEINM': ['CABEINM', 'college of accountancy and business administration', 'business', 'accountancy'],
-    'CIT': ['building 10', 'CIT', 'college of industrial technology', 'industrial technology'],
-    'Gymnasium': ['gym', 'sports facility'],
-    'CTE': ['building 11', 'CTE', 'college of teacher education', 'teacher education'],
+    'Main Entrance': ['main entrance', 'main', 'entrance', 'gate', 'front'],
+    'Clinic & Cashier Office': ['clinic & cashier office', 'clinic', 'cashier', 'medical', 'health', 'payment', 'fees', 'finance'],
+    'CET': ['cet', 'college of engineering and technology', 'engineering', 'comlab', 'com lab'],
+    'Library': ['library', 'school library', 'lib', 'books', 'reading', 'study'],
+    'HEV & Cafeteria': ['hev & cafeteria', 'hev', 'cafeteria', 'canteen', 'food', 'food area'],
+    'CICS': ['cics', 'computer science', 'information technology', 'ict'],
+    'CABEIHM': ['cabeihm', 'cabeihsm', 'cabeinm', 'college of accountancy and business administration', 'business', 'accountancy'],
+    'CTE': ['cte', 'building 11', 'college of teacher education', 'teacher education'],
+    'Gym': ['gym', 'gymnasium', 'sports facility'],
+    'CAS': ['cas', 'college of arts and sciences', 'arts and sciences', 'science building', 'science bldg']
   };
 
   const MAP_WIDTH = 448;
@@ -112,6 +106,7 @@
 .fm-name { font-family: "Segoe UI", system-ui, sans-serif; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke-width: 2.6px; stroke-linejoin: round; pointer-events: none; fill: #fff; stroke: #3b0a0a; }
 .fm-white .fm-name, .fm-pink .fm-name { fill: #7f1d1d; stroke: #fff; }
 .fm-win { pointer-events: none; }
+.fm-street { font-family: "Segoe UI", system-ui, sans-serif; font-size: 7px; font-weight: 700; letter-spacing: 1.5px; text-anchor: middle; fill: #8a5a60; pointer-events: none; }
 .fm-badge circle { fill: #2b0a0f; stroke: #fff; stroke-width: 1.5; }
 .fm-badge text { font-family: "Segoe UI", system-ui, sans-serif; fill: #fff; font-size: 9px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 .fm-new .fm-badge circle { fill: #dc2626; transform-box: fill-box; transform-origin: center; animation: fmPulse 1.3s ease-in-out infinite; }
@@ -176,22 +171,29 @@
     const roof = h >= 52 ? 14 : 10;
     const centerX = x + w / 2;
     const centerY = y + h / 2;
-    const windowHeight = h - roof - 4 - 20;
+    const lines = b[7] || [name];
+    const winX = Math.ceil((x + 6) / 12) * 12;
+    const winW = Math.floor((x + w - 6 - winX) / 12) * 12;
+    const winY = Math.ceil((y + roof + 3) / 10) * 10;
+    const windowHeight = Math.floor((y + h - 20 - (lines.length - 1) * 11 - winY) / 10) * 10;
     const windowPattern = (color === 'white' || color === 'pink') ? 'fmWinR' : 'fmWinW';
 
     let svg = `<g class="fm-zone fm-${color}" data-zone="${name}" data-cx="${centerX}" data-cy="${centerY}" tabindex="0" role="button" aria-pressed="false" aria-label="${name}">`;
     svg += `<rect class="fm-shadow" x="${x + 3}" y="${y + 4}" width="${w}" height="${h}" rx="8"/>`;
     svg += `<rect class="fm-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`;
     svg += `<rect class="fm-roof" x="${x}" y="${y}" width="${w}" height="${roof}" rx="8"/>`;
-    if (windowHeight >= 8) {
-      svg += `<rect class="fm-win" x="${x + 6}" y="${y + roof + 4}" width="${w - 12}" height="${windowHeight}" fill="url(#${windowPattern}${id})"/>`;
+    if (windowHeight >= 10 && winW >= 12) {
+      svg += `<rect class="fm-win" x="${winX}" y="${winY}" width="${winW}" height="${windowHeight}" fill="url(#${windowPattern}${id})"/>`;
     }
-    svg += `<text class="fm-name" x="${centerX}" y="${y + h - 8}" style="font-size:${fontSize}px">${name}</text>`;
+    lines.forEach((line, n) => {
+      const ty = y + h - 8 - (lines.length - 1 - n) * 11;
+      svg += `<text class="fm-name" x="${centerX}" y="${ty}" style="font-size:${fontSize}px">${escapeHtml(line)}</text>`;
+    });
     svg += `<g class="fm-badge fm-hide"><circle cx="${x + w - 3}" cy="${y + 3}" r="8"/><text x="${x + w - 3}" y="${y + 6}">0</text></g>`;
     return svg + '</g>';
   }
 
-  // Search + category chips + Locate me (user and admin maps only)
+  
   function toolsHtml(mode) {
     let t = '<div class="fm-tools">';
     t += '<label class="fm-search"><span class="fm-sr">Search reports on the map</span><input type="search" class="fm-q" placeholder="Search item or place" autocomplete="off"></label>';
@@ -205,8 +207,8 @@
   }
 
   function drawMap(mode, id) {
-    const roads1 = 'M8 100H440M8 205H440M224 100V352M114 100V205M334 100V205';
-    const roads2 = 'M59 90V100M169 90V100M279 90V100M389 90V100M59 174V205M169 174V205M279 174V205M389 174V205M44 205V236M125 205V236M194 205V236M265 205V236M342 205V236';
+    const roads1 = 'M8 100H440M8 192H440M8 288H440M150 12V288M298 12V288M224 288V324M224 378V398M8 398H440';
+    const roads2 = 'M76 86V114M224 86V114M372 86V114M76 178V206M224 178V206M372 178V206M76 270V288M224 270V288M372 270V288';
 
     let html = `<h2>${TITLES[mode][0]}</h2><p class="fm-hint">${TITLES[mode][1]}</p>`;
     html += '<div class="fm-layout' + (mode === 'pick' ? ' fm-single' : '') + '">';
@@ -222,6 +224,7 @@
     html += `<rect x="-300" y="-300" width="1048" height="1010" fill="url(#fmGrass${id})"/>`;
     html += `<g class="fm-roads"><path d="${roads1}"/><path d="${roads2}"/></g>`;
     BUILDINGS.forEach(b => html += drawBuilding(b, id));
+    html += '<text x="224" y="408" class="fm-street">FRONT · STREET</text>';
     html += '<g class="fm-you fm-hide" pointer-events="none"><circle class="fm-you-ring" r="16"/><circle class="fm-you-dot" r="5.5"/></g>';
     html += '</svg>';
     html += '<button type="button" class="fm-reset fm-hide">Zoom out</button>';
@@ -244,7 +247,7 @@
     const info = host.querySelector('.fm-info');
     const feed = host.querySelector('.fm-feed');
 
-    let selected = '';      // building that is clicked right now
+    let selected = '';      
     let zoomedIn = false;
     let view = WHOLE_MAP.slice();
     let animation = 0;
@@ -321,14 +324,13 @@
       if (!g) return;
       selected = name;
       zoomedIn = true;
-      zoomTo(viewAround(+g.dataset.cx, +g.dataset.cy, 150));
+      zoomTo(viewAround(+g.dataset.cx, +g.dataset.cy, 160));
       if (mode === 'pick' && fillBox) setLocationBox(name);
       draw();
     }
 
     
 
-    // Locate me: browser Geolocation -> map units -> pan to the user, measure distance to each building
     function locate() {
       if (!navigator.geolocation) { note = 'This browser cannot share your location.'; return draw(); }
       locateBtn.disabled = true;
@@ -517,7 +519,7 @@
         feed.innerHTML = latestReports();
       }
 
-      // chips + drawer state (bottom sheet on phones, side drawer on desktop)
+      
       host.querySelectorAll('[data-fm-filter]').forEach(chip => {
         const on = chip.dataset.fmFilter === filter;
         chip.classList.toggle('fm-on', on);
